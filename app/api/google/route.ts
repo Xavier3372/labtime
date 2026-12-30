@@ -118,7 +118,7 @@ export async function POST(req: Request) {
         // update new row with booking data
         const response = await sheets.spreadsheets.values.update({
             spreadsheetId: process.env.GOOGLE_SHEET_ID,
-            range: 'Bookings!A2:O2',
+            range: 'Bookings!A2:P2',
             valueInputOption: 'USER_ENTERED',
             requestBody: { 
                 values: [[
@@ -136,7 +136,8 @@ export async function POST(req: Request) {
                     body.notes,
                     '',
                     '',
-                    body.email
+                    body.email,
+                    'False'
                 ]]
             }
         });
