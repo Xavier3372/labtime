@@ -10,6 +10,7 @@ export default function book() {
     title: '',
     teacher: '',
     phone: '',
+    email: '',
     numStudents: '',
     level: '',
     class: '',
@@ -19,6 +20,8 @@ export default function book() {
   });
 
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [blockedDates, setBlockedDates] = useState({});
   const [calendarMonth, setCalendarMonth] = useState(() => {
@@ -126,12 +129,13 @@ export default function book() {
     { name: 'Biology Lab 2', color: '#B8F4E8', category: 'Biology' },
   ];
 
-  const timeSlots = Array.from({ length: 20 }, (_, i) => {
-    const hour = Math.floor(i / 2) + 7;
-    const minutes = (i % 2) * 30;
+  const timeSlots = Array.from({ length: 30 }, (_, i) => {
+    const totalMinutes = 7 * 60 + i * 20;
+    const hour = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
     return {
-      value: hour + minutes / 60,
-      label: `${hour}:${minutes === 0 ? '00' : '30'}`,
+      value: totalMinutes / 60,
+      label: `${hour}:${String(minutes).padStart(2, '0')}`,
     };
   });
 
@@ -150,7 +154,11 @@ export default function book() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+
     try {
       // format time
       const formDataToSend = {
@@ -173,11 +181,15 @@ export default function book() {
       } else {
         console.error('Failed to send booking');
         alert('Failed to send booking. Please try again.');
+        isSubmittingRef.current = false;
+        setIsSubmitting(false);
         return;
       }
     } catch (error) {
       console.error('Error submitting booking:', error);
       alert('Error submitting booking. Please try again.');
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
       return;
     }
 
@@ -191,6 +203,7 @@ export default function book() {
         title: '',
         teacher: '',
         phone: '',
+        email: '',
         numStudents: '',
         level: '',
         class: '',
@@ -198,6 +211,8 @@ export default function book() {
         workType: '',
         notes: '',
       });
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
     }, 3000);
   };
 
@@ -678,6 +693,47 @@ export default function book() {
             gap: '20px',
             marginBottom: '30px',
           }}>
+            {/* Email Address */}
+            <div>
+              <label style={{
+                display: 'block',
+                color: '#000000',
+                fontSize: '1rem',
+                fontWeight: '600',
+                marginBottom: '12px',
+                letterSpacing: '0.5px',
+              }}>
+                Email Address *
+              </label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                placeholder="name@example.com"
+                required
+                style={{
+                  width: '100%',
+                  padding: '15px',
+                  background: 'rgba(0, 0, 0, 0.03)',
+                  border: '2px solid rgba(0, 0, 0, 0.08)',
+                  borderRadius: '12px',
+                  color: '#000000',
+                  fontSize: '1rem',
+                  fontFamily: '"Poppins", sans-serif',
+                  transition: 'all 0.3s ease',
+                  outline: 'none',
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.border = '2px solid rgba(0, 0, 0, 0.3)';
+                  e.currentTarget.style.background = 'rgba(0, 0, 0, 0.05)';
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.border = '2px solid rgba(0, 0, 0, 0.08)';
+                  e.currentTarget.style.background = 'rgba(0, 0, 0, 0.03)';
+                }}
+              />
+            </div>
+
             {/* Phone Number */}
             <div>
               <label style={{
@@ -996,6 +1052,7 @@ export default function book() {
           {/* Submit Button */}
           <button
             type="submit"
+            disabled={isSubmitting}
             style={{
               width: '100%',
               padding: '18px',
@@ -1005,22 +1062,25 @@ export default function book() {
               color: '#000000',
               fontSize: '1.1rem',
               fontWeight: '700',
-              cursor: 'pointer',
+              cursor: isSubmitting ? 'not-allowed' : 'pointer',
+              opacity: isSubmitting ? 0.7 : 1,
               transition: 'all 0.3s ease',
               letterSpacing: '1px',
               textTransform: 'uppercase',
               boxShadow: `0 8px 25px ${labColor}44`,
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-3px)';
-              e.currentTarget.style.boxShadow = `0 12px 35px ${labColor}66`;
+              if (!isSubmitting) {
+                e.currentTarget.style.transform = 'translateY(-3px)';
+                e.currentTarget.style.boxShadow = `0 12px 35px ${labColor}66`;
+              }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(0)';
               e.currentTarget.style.boxShadow = `0 8px 25px ${labColor}44`;
             }}
           >
-            Confirm Booking
+            {isSubmitting ? 'Submitting...' : 'Confirm Booking'}
           </button>
         </form>
       </div>

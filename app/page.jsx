@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { TiTick } from 'react-icons/ti';
 import { MdChildFriendly, MdLocationPin } from 'react-icons/md';
 import { FaHospital, FaCalendarAlt, FaWrench, FaMicroscope, FaBook } from 'react-icons/fa';
-import { FaRegCalendarXmark } from 'react-icons/fa6';
+import { FaBabyCarriage, FaRegCalendarXmark } from 'react-icons/fa6';
 import { IoIosWarning } from "react-icons/io";
 import { LuTestTubeDiagonal } from 'react-icons/lu';
 
@@ -41,6 +41,8 @@ export default function Home() {
         return '#FF6B6B';
       case 'childcare leave':
         return '#FFA500';
+      case 'maternity leave':
+        return '#D9468F';
       case 'on course':
         return '#9B59B6';
       case 'on leave':
@@ -58,6 +60,8 @@ export default function Home() {
         return 'MC';
       case 'childcare leave':
         return 'Childcare Leave';
+      case 'maternity leave':
+        return 'Maternity Leave';
       case 'on course':
         return 'On Course';
       case 'on leave':
@@ -75,6 +79,8 @@ export default function Home() {
         return <FaHospital size={24} />;
       case 'childcare leave':
         return <MdChildFriendly size={28} />;
+      case 'maternity leave':
+        return <FaBabyCarriage size={28} />;
       case 'on course':
         return <FaBook size={24} />;
       case 'on leave':

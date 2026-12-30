@@ -7,6 +7,7 @@ type SheetForm = {
     title: string,
     teacher: string,
     phone: string,
+    email: string,
     numStudents: string,
     level: string,
     class: string,
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
             date: body.date 
         });
 
-        if (!body.date || !body.phone || !body.numStudents || !body.level || !body.class || !body.subject) {
+        if (!body.date || !body.phone || !body.email || !body.numStudents || !body.level || !body.class || !body.subject) {
             console.error('Missing required form fields');
             return Response.json({ 
                 message: 'Missing required form fields',
@@ -117,7 +118,7 @@ export async function POST(req: Request) {
         // update new row with booking data
         const response = await sheets.spreadsheets.values.update({
             spreadsheetId: process.env.GOOGLE_SHEET_ID,
-            range: 'Bookings!A2:L2',
+            range: 'Bookings!A2:O2',
             valueInputOption: 'USER_ENTERED',
             requestBody: { 
                 values: [[
@@ -132,7 +133,10 @@ export async function POST(req: Request) {
                     body.class,
                     body.subject,
                     body.workType,
-                    body.notes
+                    body.notes,
+                    '',
+                    '',
+                    body.email
                 ]]
             }
         });
